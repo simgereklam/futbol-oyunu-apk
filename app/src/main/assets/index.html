@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Süper Futbol</title>
+  <title>Süper Futbol 3D</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="game-root">
-    <canvas id="pitch-canvas"></canvas>
+    <!-- Three.js 3D WebGL Sahnesi -->
+    <div id="webgl-mount"></div>
 
-    <!-- Sol Üst Aktif Oyuncu ve Enerji Kartı -->
+    <!-- Sol Üst Aktif Oyuncu ve Enerji -->
     <div id="active-player-chip">
       <div id="ap-num" class="ap-num">10</div>
       <div class="ap-info">
@@ -19,52 +20,43 @@
       </div>
     </div>
 
-    <!-- Üst Yayın Skor Tabelası ve Canlı Spiker -->
+    <!-- Üst Yayın Skor Tabelası (Konsept Görseldeki Açılı Stil) -->
     <div id="hud-top">
       <div id="broadcast-bar" class="broadcast-bar">
-        <span id="stage-tag" class="stage-tag hidden">ÇEYREK FİNAL</span>
-        <div class="team-side blue">
-          <svg class="crest-mini" viewBox="0 0 40 44" aria-hidden="true">
-            <path d="M20 2 L37 8 V22 C37 32 28 39 20 42 C12 39 3 32 3 22 V8 Z" fill="#1c7ed6" stroke="#a5d8ff" stroke-width="2.5"/>
-            <polygon points="20,7 22.3,12 27.6,12.4 23.5,15.8 24.8,21 20,18.1 15.2,21 16.5,15.8 12.4,12.4 17.7,12" fill="#ffd43b"/>
-            <circle cx="20" cy="29" r="6.5" fill="#ffffff" stroke="#0f2544" stroke-width="1.5"/>
-            <polygon points="20,25.5 22.8,27.6 21.8,31 18.2,31 17.2,27.6" fill="#0f2544"/>
-          </svg>
-          <span>MAVİ</span>
-        </div>
-        <div class="score-box">
+        <div class="team-wing blue">MAVİ</div>
+        <div class="score-center">
           <span id="score-blue" class="score-num">0</span>
           <span class="score-dash">-</span>
           <span id="score-red" class="score-num">0</span>
         </div>
-        <div class="team-side red">
-          <span id="red-team-label">RAKİP</span>
-          <svg class="crest-mini" viewBox="0 0 40 44" aria-hidden="true">
-            <path d="M20 2 L37 8 V22 C37 32 28 39 20 42 C12 39 3 32 3 22 V8 Z" fill="#c92a2a" stroke="#ffa8a8" stroke-width="2.5"/>
-            <path d="M9 17 L20 12 L31 17 L26 23 L20 20 L14 23 Z" fill="#ffd8d8"/>
-            <circle cx="20" cy="29" r="6.5" fill="#ffffff" stroke="#450a0a" stroke-width="1.5"/>
-            <polygon points="20,25.5 22.8,27.6 21.8,31 18.2,31 17.2,27.6" fill="#450a0a"/>
-          </svg>
-        </div>
+        <div id="red-team-label" class="team-wing red">RAKİP</div>
+      </div>
+      <div class="timer-row">
+        <span id="stage-tag" class="stage-tag hidden">ÇEYREK FİNAL</span>
         <div id="match-timer" class="timer-pill">02:00</div>
       </div>
-      <div id="commentary-bar">Süper Futbol 2.0 Şampiyonlar Arenası'na hoş geldiniz!</div>
+      <div id="commentary-bar">Süper Futbol 3D Stadyumu'na hoş geldiniz!</div>
     </div>
 
-    <!-- Sağ Üst Ses ve Duraklat -->
+    <!-- Sağ Üst Ses & Duraklat -->
     <div id="hud-actions">
       <button id="btn-sound" class="icon-btn" title="Ses Aç/Kapa" aria-label="Ses">🔊</button>
       <button id="btn-pause" class="icon-btn" title="Duraklat" aria-label="Duraklat">⏸</button>
     </div>
 
-    <!-- Sol Kayar Sanal Joystick Alanı -->
+    <!-- Alt Orta Şeffaf Radar Minimap -->
+    <div id="minimap-wrap">
+      <canvas id="minimap-canvas" width="200" height="120"></canvas>
+    </div>
+
+    <!-- Sol Şeffaf Kayar Joystick -->
     <div id="joystick-touch-area">
       <div id="joystick-base">
         <div id="joystick-knob"></div>
       </div>
     </div>
 
-    <!-- Sağ Bağlamsal FIFA Tarzı Buton Kümesi -->
+    <!-- Sağ Şeffaf Cam Aksiyon Butonları -->
     <div id="action-cluster">
       <button id="btn-pass" class="pad-btn" type="button">PAS</button>
       <button id="btn-skill" class="pad-btn" type="button">ÇALIM</button>
@@ -72,40 +64,23 @@
       <button id="btn-shoot" class="pad-btn" type="button">ŞUT</button>
     </div>
 
-    <!-- Kısa Bildirim (SANTRA / KURTARIŞ / ALTIN GOL) -->
+    <!-- Kısa Maç Bildirimi -->
     <div id="toast-banner" class="hidden">SANTRA!</div>
 
     <!-- Gol Sevinci Banner'ı -->
     <div id="goal-banner" class="hidden">
       <div id="goal-card" class="goal-card">
-        <canvas id="goal-portrait" width="88" height="88"></canvas>
-        <div>
-          <div id="goal-title" class="goal-title">GOL SEVİNCİ!</div>
-          <div id="goal-sub" class="goal-sub">FORVET #10 • MAVİ TAKIM</div>
-        </div>
+        <div id="goal-title" class="goal-title">GOL SEVİNCİ!</div>
+        <div id="goal-sub" class="goal-sub">FORVET #10 • MAVİ TAKIM</div>
       </div>
     </div>
 
-    <!-- Ana Menü Ekranı -->
+    <!-- Başlangıç Menüsü (Arka Planda Canlı Dönen 3D Stadyum!) -->
     <div id="start-overlay" class="overlay">
       <div class="menu-panel">
-        <div class="title-ribbon">SÜPER FUTBOL 2.0</div>
-        <div class="showcase-row">
-          <div class="team-showcase blue">
-            <canvas id="menu-blue-portrait" width="60" height="60"></canvas>
-            <div>
-              <h3>MAVİ TAKIM (SEN)</h3>
-              <p>Forvet #10 • Orta Saha #7 • Defans #3 • Kaleci #1</p>
-            </div>
-          </div>
-          <div class="vs-badge">VS</div>
-          <div class="team-showcase red">
-            <canvas id="menu-red-portrait" width="60" height="60"></canvas>
-            <div>
-              <h3>KIRMIZI TAKIM</h3>
-              <p>Forvet #9 • Orta Saha #8 • Defans #4 • Kaleci #1</p>
-            </div>
-          </div>
+        <div class="title-ribbon">SÜPER FUTBOL 3D</div>
+        <div class="subtitle-3d">
+          5v5 Gerçek 3D Stadyum • Yayın Kamerası • Taç / Korner / Aut • Şampiyonlar Kupası
         </div>
         <div class="selector-row">
           <span class="sel-label">ZORLUK:</span>
@@ -123,7 +98,7 @@
 
     <!-- Duraklat Ekranı -->
     <div id="pause-overlay" class="overlay hidden">
-      <div class="menu-panel" style="max-width: 440px;">
+      <div class="menu-panel" style="max-width: 420px;">
         <div class="title-ribbon">OYUN DURAKLATILDI</div>
         <div class="menu-actions" style="margin-top: 10px;">
           <button id="btn-resume" class="primary-btn" type="button">DEVAM ET</button>
@@ -138,12 +113,9 @@
         <div id="end-ribbon" class="title-ribbon">MAÇ SONU</div>
         <div id="final-score" class="final-score-line">MAVİ 0 - 0 RAKİP</div>
         <div class="mvp-box">
-          <canvas id="mvp-portrait" width="78" height="78"></canvas>
-          <div style="text-align:left;">
-            <div class="mvp-label">🏆 MAÇIN MVP'Sİ (MATCH MVP)</div>
-            <div id="mvp-name" class="mvp-name">FORVET #10</div>
-            <div id="mvp-stats" class="mvp-stats">2 Gol • Mavi Takım</div>
-          </div>
+          <div class="mvp-label">🏆 MAÇIN MVP'Sİ (MATCH MVP)</div>
+          <div id="mvp-name" class="mvp-name">FORVET #10</div>
+          <div id="mvp-stats" class="mvp-stats">2 Gol • Mavi Takım</div>
         </div>
         <div id="end-stats" class="stats-grid">
           <span>Şut: 0 - 0</span>
@@ -159,8 +131,11 @@
     </div>
   </div>
 
+  <!-- Deterministik Çevrimdışı 3D WebGL Varlıkları -->
+  <script src="vendor/three.min.js"></script>
   <script src="audio.js"></script>
-  <script src="renderer.js"></script>
-  <script src="game.js"></script>
+  <script src="stadium3d.js"></script>
+  <script src="player3d.js"></script>
+  <script src="game3d.js"></script>
 </body>
 </html>
